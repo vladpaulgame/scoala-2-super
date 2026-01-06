@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin - Autentificare 2026</title>
+    <!-- Font modern -->
+    <link href="fonts.googleapis.com" rel="stylesheet">
+    <style>
+        :root { 
+            --bg: #05050a; 
+            --card: rgba(26, 26, 46, 0.8); 
+            --accent: #ff004c; 
+            --text: #ffffff; 
+            --success: #00ff88;
+        }
+
+        body { 
+            font-family: 'Poppins', sans-serif; 
+            background: var(--bg); 
+            background-image: 
+                radial-gradient(circle at 20% 30%, #1a1a4e 0%, transparent 20%),
+                radial-gradient(circle at 80% 70%, #4e1a1a 0%, transparent 20%);
+            color: var(--text); 
+            display: flex; 
+            justify-content: center; 
+            align-items: center; 
+            min-height: 100vh; 
+            margin: 0; 
+            overflow-x: hidden;
+        }
+
+        /* Containerul stil Glassmorphism */
+        .container { 
+            background: var(--card); 
+            backdrop-filter: blur(15px);
+            padding: 3rem; 
+            border-radius: 24px; 
+            width: 100%; 
+            max-width: 450px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.6); 
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            text-align: center; 
+            animation: slideUp 0.8s ease-out;
+        }
+
+        .hidden { display: none; }
+        
+        h1 { font-weight: 600; letter-spacing: 2px; color: var(--accent); margin-bottom: 25px; }
+
+        /* Inputuri stilizate */
+        input { 
+            width: 100%; 
+            padding: 14px; 
+            margin: 12px 0; 
+            border-radius: 10px; 
+            border: 1px solid rgba(255,255,255,0.1); 
+            background: rgba(0,0,0,0.3); 
+            color: white; 
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+        input:focus { border-color: var(--accent); outline: none; box-shadow: 0 0 10px rgba(233, 69, 96, 0.3); }
+
+        /* Butoane Wow */
+        button { 
+            width: 100%; 
+            padding: 14px; 
+            margin-top: 15px; 
+            border: none; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            font-weight: 600; 
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-register { 
+            background: transparent; 
+            color: var(--success); 
+            border: 2px solid var(--success);
+        }
+        .btn-register:hover { background: var(--success); color: #000; box-shadow: 0 0 20px rgba(0, 255, 136, 0.4); }
+
+        .btn-login { 
+            background: var(--accent); 
+            color: white; 
+        }
+        .btn-login:hover { transform: scale(1.02); box-shadow: 0 0 25px rgba(255, 0, 76, 0.5); }
+
+        .btn-forgot { background: none; color: #777; font-size: 0.85rem; margin-top: 10px; border: none; }
+        .btn-forgot:hover { color: white; text-decoration: underline; }
+        
+        /* Lista de rezultate */
+        .user-row { 
+            background: rgba(255,255,255,0.05); 
+            margin: 15px 0; 
+            padding: 18px; 
+            border-radius: 12px; 
+            border-left: 5px solid var(--accent); 
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .user-row:hover { background: rgba(255,255,255,0.1); }
+
+        .details { background: rgba(0,0,0,0.4); margin-top: 10px; padding: 15px; border-radius: 10px; text-align: left; }
+        .grade-item { border-bottom: 1px solid rgba(255,255,255,0.1); padding: 12px 0; }
+        .grade-val { color: var(--success); font-weight: bold; }
+
+        .logout-btn { background: #333; color: white; margin-top: 30px; border: 1px solid #555; }
+        .logout-btn:hover { background: #444; }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ECRAN AUTENTIFICARE -->
+    <div id="auth-box" class="container">
+        <h1>ADMIN LOGIN</h1>
+        <p id="info-auth" style="opacity: 0.7;">Securitate Sistem Școlar v2.6</p>
+        
+        <input type="email" id="email" placeholder="Email (ex: admin@scoala.ro)">
+        <input type="password" id="password" placeholder="Parolă">
+        
+        <button class="btn-login" onclick="handleAuth('login')">ACCES SISTEM</button>
+        <button class="btn-register" onclick="handleAuth('register')">ÎNREGISTRARE ADMIN</button>
+        
+        <button class="btn-forgot" onclick="forgotPassword()">Ai uitat parola?</button>
+    </div>
+
+    <!-- ECRAN REZULTATE -->
+    <div id="results-box" class="container hidden" style="max-width: 700px;">
+        <h1>📊 PANOU REZULTATE</h1>
+        <p style="opacity: 0.7; margin-bottom: 20px;">Baza de date cu notele elevilor</p>
+        <div id="grouped-list"></div>
+        <button class="logout-btn" onclick="location.reload()">DECONECTARE SECURIZATĂ</button>
+    </div>
+
+    <script>
+        // LOGICA TA RĂMÂNE IDENTICĂ
+        function handleAuth(actionType) {
+            const email = document.getElementById('email').value;
+            const pass = document.getElementById('password').value;
+            if(!email || !pass) { alert("Completează ambele câmpuri!"); return; }
+
+            if(actionType === 'register') {
+                if (localStorage.getItem(`user_${email}`)) {
+                    alert("Există deja un cont!");
+                } else {
+                    localStorage.setItem(`user_${email}`, pass);
+                    alert("Cont creat! Acum te poți loga.");
+                }
+            } else if (actionType === 'login') {
+                const savedPass = localStorage.getItem(`user_${email}`);
+                if(savedPass && savedPass === pass) {
+                    showResults();
+                } else {
+                    alert("Email sau parolă greșită!");
+                }
+            }
+        }
+
+        function forgotPassword() {
+            const email = document.getElementById('email').value;
+            if(!email) { alert("Introdu emailul pentru recuperare."); return; }
+            const savedPass = localStorage.getItem(`user_${email}`);
+            if(savedPass) { alert(`Parola ta este: ${savedPass}`); } 
+            else { alert("Email negăsit."); }
+        }
+
+        function showResults() {
+            document.getElementById('auth-box').classList.add('hidden');
+            document.getElementById('results-box').classList.remove('hidden');
+            const rawData = JSON.parse(localStorage.getItem('scoruri_tabla')) || [];
+            const listDiv = document.getElementById('grouped-list');
+            listDiv.innerHTML = "";
+            
+            if(rawData.length === 0) { listDiv.innerHTML = "<p>Niciun rezultat găsit.</p>"; return; }
+            
+            const grouped = rawData.reduce((acc, curr) => {
+                if (!acc[curr.nume]) acc[curr.nume] = []; acc[curr.nume].push(curr); return acc;
+            }, {});
+
+            for (let nume in grouped) {
+                const userDiv = document.createElement('div'); 
+                userDiv.className = 'user-row';
+                userDiv.innerHTML = `
+                    <div onclick="document.getElementById('det-${nume}').classList.toggle('hidden')" style="display:flex; justify-content:space-between; align-items:center;">
+                        <span style="font-size:1.1rem;">👤 ${nume}</span>
+                        <span style="font-size:0.8rem; background:rgba(255,255,255,0.1); padding:5px 10px; border-radius:20px;">${grouped[nume].length} teste ▾</span>
+                    </div>
+                    <div id="det-${nume}" class="details hidden">
+                        ${grouped[nume].reverse().map(item => `
+                            <div class="grade-item">
+                                <div style="display:flex; justify-content:space-between;">
+                                    <span class="grade-val">Nota: ${item.nota}</span>
+                                    <span style="font-size:0.75rem; opacity:0.5;">${item.data}</span>
+                                </div>
+                                <div style="font-size:0.85rem; color:var(--accent); margin-top:5px;">📌 ${item.detalii || 'Test General'}</div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+                listDiv.appendChild(userDiv);
+            }
+        }
+    </script>
+</body>
+</html>
